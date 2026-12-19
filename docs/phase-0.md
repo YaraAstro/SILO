@@ -48,7 +48,24 @@ Clean build succeeded with zero warnings or errors. DLL SHA-256 `4C9DC1A5274DB03
 
 The normal series ran first. The second series retained the same CPU model, memory, SSD and caches. Two logical processors can share a physical core. This cannot establish performance on a dual-core 4 GB machine. SQLite test time was 42–53 ms across both groups. WPF initialization through ContentRendered took 1405–1941 ms. The remaining launch time includes process and runtime startup and readiness signaling. The two-second launch target is still inconsistent. CPU figures are cumulative through the window sample, not settled idle measurements.
 
-The protected device session reconnected twice more on the ASUS. Both runs matched deviceA and returned 200 for its own row, 404 for owner reads and 401 for all updates. Windows boot time preceded the saved session. The reboot check correctly exited 2 before making requests. No reboot was performed.
+Before the Windows restart, the protected device session reconnected twice more on the ASUS. Both runs matched deviceA and returned 200 for its own row, 404 for owner reads and 401 for all updates. The reboot check correctly stopped before making requests while the boot time preceded the saved session.
+
+### Physical Windows restart · PASS for independent reconnect
+
+On 2026-12-19 the owner restarted the ASUS. Codex tested checkout `2648b39`, Release 0.0.2, under the same Windows profile. Run from the repository root before signing in as a parent.
+
+```powershell
+pwsh -NoProfile -File tests/Appwrite.ps1 -Mode Reconnect -RequireWindowsRestart
+pwsh -NoProfile -File tests/Measure.ps1 -Runs 1
+```
+
+The first command verified that Windows booted after the saved session file was written, restored only the DPAPI-protected device cookie and exited 0 without an email login. GET /account matched deviceA (200). Reading deviceA returned 200. Reading ownerA and ownerB returned 404 each. PATCH on ownerA, ownerB and deviceA returned 401 each.
+
+Separate read-only Appwrite checks confirmed zero sessions each for parentA and parentB and one for deviceA. The three fixture rows existed. Each owner row granted read and update exclusively to its corresponding parent. The device row granted only read to deviceA. A follow-up read of the checks table returned enabled=true, rowSecurity=true, an empty table permission list and one user column, marker. No table-wide permission extended the row grants. These checks support the device denials. They do not replace the pending direct parentA test against ownerB.
+
+To reproduce the configuration check in the Appwrite project, open Databases → SILO Phase 0 → checks → Security. Confirm row level security is enabled and the table role list is empty. Under Rows, compare each row's Permissions tab with the [fixture matrix](../tests/README.md#appwrite-setup-and-test). In Auth → Users, check the session count for each fixture immediately after reconnect and before any subsequent parent login. Record only counts, never session details.
+
+The second command ran at 163 seconds of uptime with the previously built DLL hash verified. First measured post-reboot launch 3012 ms (missed 2000 ms), SQLite 34 ms, WPF through render 2208 ms, close 124 ms, private memory 76.99 MiB, cumulative CPU 1844 ms, scale 100%, affinity 65535, exit 0. This additional sample is separate from the 20-run comparison.
 
 ## Earlier development results · 0.0.1
 
@@ -76,4 +93,4 @@ Endpoint `https://sgp.cloud.appwrite.io/v1`, project `6b264f9500003d93cf6d`, RES
 
 ## Real-PC checks still required
 
-The ASUS fresh build is verified. After a normal Windows Restart on the ASUS, run the reboot check under the same Windows profile. The intended low-spec hardware and a second installation for parent review remain unverified. When available, inventory and test each physical PC and check the window visually. Recovery and the parent A to B retest need a private test inbox or fresh test credentials. Resolve limits with the owner before acceptance.
+The ASUS fresh build and Windows restart are verified. The intended low-spec hardware and a second installation for parent review remain unverified. When available, inventory and test each physical PC and check the window visually. Recovery and the parent A to B retest need a private test inbox or fresh test credentials. Resolve limits with the owner before acceptance.

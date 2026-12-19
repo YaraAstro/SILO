@@ -24,7 +24,7 @@ The order puts parent sign-in ahead of activity tracking. Screen codes refer to 
 - [ ] Choose a second Windows test PC for parent review. Prepare two unrelated test families using fictional data.
 - [x] Build a small C# app with .NET 10 and WPF. Record the working development tools and exact SDK version.
 - [x] Set up a separate Appwrite test project. Record its endpoint, project ID and API version. Keep privileged keys on the server.
-- [ ] Prove a test parent can sign in from Windows and a limited device can reconnect independently after restart.
+- [x] Prove a test parent can sign in from Windows and a limited device can reconnect independently after restart.
 - [ ] Agree on supported profiles, idle cutoff, history limits, maximum offline upload age and the treatment of expired records.
 - [x] Record how to measure memory, CPU, launch and close time. Decide how to verify schedule origin and expiry.
 
@@ -117,7 +117,7 @@ Fill one row after each phase. Evidence can be a test report, a short recording 
 
 | Phase | Date | Build | Tested by | Result or evidence | Remaining issues |
 | --- | --- | --- | --- | --- | --- |
-| 0 | 2026-12-19 | 0.0.2 Release x64 | Codex | BLOCKED · [Evidence and decisions](phase-0.md) · [Commands](../tests/README.md) · Owner-selected ASUS clean build, 20/20 renders and closes, 6 slow launches, REST process reconnect verified. Earlier 0.0.1 had 12 slow launches in 17 runs. | Windows reboot, deferred recovery, A→B retest, owner limits, low-spec and second-PC verification |
+| 0 | 2026-12-19 | 0.0.2 Release x64 | Codex | BLOCKED · [Evidence and decisions](phase-0.md) · [Commands](../tests/README.md) · ASUS clean build, 20/20 renders and closes, 6 slow launches. Windows restart verified, device reconnected with zero parent sessions. Additional post-restart launch 3012 ms, close 124 ms. | Deferred recovery, A→B retest, owner limits, low-spec and second-PC verification, slow launches |
 | 1 | | | | | |
 | 2 | | | | | |
 | 3 | | | | | |
