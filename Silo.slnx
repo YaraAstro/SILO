@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/Silo.Contracts/Silo.Contracts.csproj" />
+  <Project Path="src/Silo.Windows/Silo.Windows.csproj" />
+  <Project Path="src/Silo.Desktop/Silo.Desktop.csproj" />
+  <Project Path="src/Silo.Agent/Silo.Agent.csproj" />
+  <Project Path="tests/Phase1/Phase1.csproj" />
+</Solution>

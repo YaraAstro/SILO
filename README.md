@@ -2,7 +2,7 @@
 
 SILO is a planned Windows app for families who want to understand screen time and agree on device schedules. A parent manages linked PCs. Each child can see their own app usage, schedule and last successful upload.
 
-**Status — Planning and prototyping.** This repository guide describes the first private beta. No verified installer or build instructions are available yet.
+**Status — Phase 1 native shell.** See the [Windows build, test commands and verification record](docs/phase-1.md). The remaining product flows below describe the planned beta. Account actions and sync are disabled in the shell. There is no installer yet.
 
 ## First launch
 

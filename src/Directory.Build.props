@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Silo.Agent' Or '$(MSBuildProjectName)' == 'Silo.Desktop'">
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../artifacts/shell/</BaseOutputPath>
+  </PropertyGroup>
+</Project>

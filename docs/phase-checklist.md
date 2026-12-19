@@ -32,11 +32,11 @@ The order puts parent sign-in ahead of activity tracking. Screen codes refer to 
 
 ## Phase 1 · Open and close the native app reliably
 
-- [ ] Create the WPF dashboard, background app and a small local message channel. Add a repeatable Windows build and test command.
-- [ ] Show A1 on a new installation. Do not collect activity or enable automatic startup during setup.
+- [x] Create the WPF dashboard, background app and a small local message channel. Add a repeatable Windows build and test command.
+- [x] Show A1 on a new installation. Do not collect activity or enable automatic startup during setup.
 - [ ] For a test profile with startup enabled, start one background app without showing a window. Restore its tray icon if Windows Explorer restarts.
-- [ ] Open the dashboard from the tray and shortcut. Repeated clicks should focus the same window.
-- [ ] Keep the window responsive while local or online work is slow. Cancel window requests on close.
+- [x] Open the dashboard from the tray and shortcut. Repeated clicks should focus the same window.
+- [x] Keep the window responsive while local or online work is slow. Cancel window requests on close.
 - [ ] Reject remote, wrong-user, oversized and unknown local requests. Test sign-out and shutdown without a network connection.
 
 **Pass when** opening and closing the window ten times leaves one background app on the configured test profile. Immediate close takes at most one second. A fresh installation still shows Welcome.
@@ -118,7 +118,7 @@ Fill one row after each phase. Evidence can be a test report, a short recording 
 | Phase | Date | Build | Tested by | Result or evidence | Remaining issues |
 | --- | --- | --- | --- | --- | --- |
 | 0 | 2026-12-20 | 0.0.3 Release x64 | Codex | PASS for Windows development · [Closure review and owner decisions](phase-0.md#closure-review) · [Commands](../tests/README.md) · ASUS fresh build, independent parent and device sessions, physical restart verified on 0.0.2, [80/80 launches under two seconds](phase-0-launch-003.csv) plus 4/4 at closure. | [Deferred checks](phase-0.md#deferred-verification) include low-spec and second PCs, recovery, A→B retest and first launch after reboot on 0.0.3. Compatibility beyond the ASUS remains unverified. |
-| 1 | | | | | |
+| 1 | 2026-12-20 | 0.1.0 Release x64 | Codex | BLOCKED · [Automated evidence and real-PC steps](phase-1.md) · Checkout 10/10 closes in 348.4–361.7 ms, one agent each, Welcome 2/2. Native menu, focus, exit choices and anonymous pipe denials verified. | Earlier launch outliers. Verify actual sign-in, Explorer restart, second user, remote access and offline logoff/shutdown. |
 | 2 | | | | | |
 | 3 | | | | | |
 | 4 | | | | | |
@@ -129,6 +129,10 @@ Fill one row after each phase. Evidence can be a test report, a short recording 
 Phase 0 transfer check · 2026-12-19 · Codex · 0.0.1 Release x64. The eight files in tests/artifacts/SILO-Phase0.zip matched source before building. ZIP SHA-256 `42D61AEA2F8E36C68CCFE0E92C0DD9118AE301A0BD60D80CE440DDE94F181A3B`. From the extraction root, `pwsh -NoProfile -File tests/Test-PC.ps1 -Role Development -Runs 1` built with zero warnings/errors, launched in 3455 ms and closed in 277 ms, private 57.4 MiB, CPU 3875 ms, exit 0. Extracted DLL hash `8B5C4953978614A7CD2FE1B686B44FFA631951D1519ADF120BD3C5A2F7095A89` differed from the checkout build. Source equality verified, binary reproducibility across directories unproven. No physical target result.
 
 Phase 0 transfer retest · 2026-12-19 · Codex · 0.0.2 Release x64. The nine files in tests/artifacts/SILO-Phase0-0.0.2.zip matched source. ZIP SHA-256 `34590A9C3A011850485C4D5721B25B9E38D2A02ED974CA11159C4096DA20C5ED`. The extracted default build succeeded with zero warnings/errors. Its DLL hash `384B2F5D074750A3F69FFBB3B8D7AE1E5296B63178E3BA3B8101EFB5E6C96A4B` still differed from the checkout. Running `dotnet build tests/Phase0 -c Release --no-incremental -v:q -p:DebugType=None -p:IncludeSourceRevisionInInformationalVersion=false -o tests/Phase0/bin/Compare` from both roots produced identical comparison DLLs, SHA-256 `E107DD76597E3B2CC88F5811334C9C423AB211C5E895DBC834A0C34659C576E9`. Measurements use the normal checkout build.
+
+Phase 1 transfer check · 2026-12-20 · 0.1.0 Release x64 · Codex · Windows development PC. After building, `pwsh -NoProfile -File tests/Export-Study.ps1` created `tests/artifacts/SILO-Phase1-0.1.0.zip`, SHA-256 `7A966866D61EB61743EAB93C6B546DB22314914A27F8F6ABA936EE314A5922EA`. The exporter requires an unused output filename. All 19 extracted files matched. From the extraction root `pwsh -NoProfile -File tests/Study.ps1 -Mode Test` exited 0 without rebuilding. Welcome rendered in 1508/1276 ms and closed in 373.2/353.9 ms with zero agents. Configured render times in ms were 1339, 1356, 1291, 1301, 1299, 1301, 1324, 1306, 1328, 1274. Respective closes took 363.0, 347.9, 354.7, 360.5, 361.0, 345.9, 360.6, 347.7, 347.1, 352.5 ms, always one agent and zero dashboards afterward. Live anonymous denials, ACL and malformed message tests, concurrent starts, menu and focus checks passed again. Simulated logoff/shutdown took 372/352 ms. The same real-PC checks remain open.
+
+Phase 1 Windows PowerShell verification · 2026-12-20 · Codex · 0.1.0 Release x64 revision 2. Built with zero warnings/errors. After two foreground failures with the original archive and one intermediate timeout, both checkout and extracted revision 2 passed under Windows PowerShell 5.1.26100.10248. All 19 files from `tests/artifacts/SILO-Phase1-0.1.0-r2.zip` matched (ZIP SHA-256 `0D1D727C0172531DA000F98AE6F5C06D2EAC9F42B3F6A19C49077995997D6A97`). From extraction root `powershell.exe -NoProfile -File .\tests\Study.ps1 -Mode Test` exited 0. Configured renders 1252–1360 ms, 10/10 closes 346.1–363.2 ms with one agent and zero dashboards each. Welcome 1413/1294 ms. Access, menu, focus and concurrent launch checks passed. Simulated logoff/shutdown 408/351 ms. Real-PC checks and consistency of activation remain open.
 
 ## After the private beta
 
