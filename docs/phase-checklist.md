@@ -7,7 +7,7 @@ Start with phase 0. Change an empty box to `[x]` after checking the result. Tick
 
 ## Progress
 
-- [ ] 0 · Confirm the tools and test PCs
+- [x] 0 · Confirm the tools and test PCs (Windows development PASS with deferred checks below)
 - [ ] 1 · Open and close the native app reliably
 - [ ] 2 · Create a parent account and sign in
 - [ ] 3 · Detect and link this PC
@@ -25,7 +25,7 @@ The order puts parent sign-in ahead of activity tracking. Screen codes refer to 
 - [x] Build a small C# app with .NET 10 and WPF. Record the working development tools and exact SDK version.
 - [x] Set up a separate Appwrite test project. Record its endpoint, project ID and API version. Keep privileged keys on the server.
 - [x] Prove a test parent can sign in from Windows and a limited device can reconnect independently after restart.
-- [ ] Agree on supported profiles, idle cutoff, history limits, maximum offline upload age and the treatment of expired records.
+- [x] Agree on supported profiles, idle cutoff, history limits, maximum offline upload age and the treatment of expired records.
 - [x] Record how to measure memory, CPU, launch and close time. Decide how to verify schedule origin and expiry.
 
 **Pass when** a fresh build runs on the chosen PC and both sign-ins work separately. Record any changes to the proposed technology choices.
@@ -117,7 +117,7 @@ Fill one row after each phase. Evidence can be a test report, a short recording 
 
 | Phase | Date | Build | Tested by | Result or evidence | Remaining issues |
 | --- | --- | --- | --- | --- | --- |
-| 0 | 2026-12-19 | 0.0.3 Release x64 | Codex | BLOCKED · [Evidence and decisions](phase-0.md) · [Commands](../tests/README.md) · ASUS clean build, [80/80 launches under two seconds](phase-0-launch-003.csv), worst 1657 ms. Demo parent verified locally. Device reboot reconnect passed on 0.0.2 with zero parent sessions. | First launch after reboot on 0.0.3, deferred recovery and other PCs, A→B retest, owner limits |
+| 0 | 2026-12-20 | 0.0.3 Release x64 | Codex | PASS for Windows development · [Closure review and owner decisions](phase-0.md#closure-review) · [Commands](../tests/README.md) · ASUS fresh build, independent parent and device sessions, physical restart verified on 0.0.2, [80/80 launches under two seconds](phase-0-launch-003.csv) plus 4/4 at closure. | [Deferred checks](phase-0.md#deferred-verification) include low-spec and second PCs, recovery, A→B retest and first launch after reboot on 0.0.3. Compatibility beyond the ASUS remains unverified. |
 | 1 | | | | | |
 | 2 | | | | | |
 | 3 | | | | | |

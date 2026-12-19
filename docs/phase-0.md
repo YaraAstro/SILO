@@ -1,31 +1,72 @@
 # Phase 0 evidence and decisions
 
-**BLOCKED · 2026-12-19 · Codex · 0.0.3 Release x64** based on 6395d86 plus the launch and demo changes. [Reproduction and handoff](../tests/README.md) · [Acceptance](phase-checklist.md). No product screens, collection, startup registration, blocking or installer. No stack replacement. Windows SQLite is a proof dependency only.
+**PASS for Windows development · 2026-12-20 · Codex · 0.0.3 Release x64** · [Reproduction and handoff](../tests/README.md) · [Acceptance](phase-checklist.md). No product screens, collection, startup registration, blocking or installer. No stack replacement. Windows SQLite is a proof dependency only.
+
+## Closure review
+
+The owner chose to apply the development decision across the Windows project and carry the deferred checks forward. Phase 1 can begin under this decision. Only the ASUS was physically tested. Windows 11 x64 remains the proposed baseline. Compatibility with other PCs, OS versions and architectures is unverified.
+
+Guide 03's final test passed on the selected PC. The fresh build ran, both fictional owners signed in independently of the restricted device, and the device reconnected after a Windows restart with zero parent sessions. All eleven owner decisions are recorded below. Five checklist items are fully verified. The two hardware items remain unchecked.
+
+On 2026-12-20 Codex reviewed checkout `08bab0f`, verified that the installed proof DLL hash matched the measured 0.0.3 build, recalculated the 80 launch results and confirmed that the REST script was unchanged since the physical restart test. The following checks ran again without a new reboot.
+
+```powershell
+pwsh -NoProfile -File tests/Appwrite.ps1 -Mode Reconnect -RequireWindowsRestart
+pwsh -NoProfile -File tests/Test-Launch.ps1 -Pairs 2
+```
+
+Account and device row reads returned 200. Both owner reads returned 404. Writes to both owner rows and the device row returned 401. Four additional launches took 1504, 1416, 1329 and 1367 ms. Close times were 108, 87, 79 and 88 ms respectively. Peak sampled window private memory was 39.34 MiB. All four processes exited 0. The background agent's ten-minute resource budget remains a later measurement.
 
 ## Confirmed scope and routing
 
+- On 2026-12-20 the owner approved one owner per family, one managed Windows profile per installation and one unique identity per linked device. The family owner can sign in from any child installation. Other Windows profiles remain unmonitored and cannot access the managed profile's local history or device credentials through SILO.
 - Monitoring and reminders only. The owner selected the available ASUS for testing now and retained the dual-core, 4 GB hardware target. Windows 11 x64 is the candidate baseline. The owner explicitly deferred recovery until a private test inbox is available.
 - Owner clarification supersedes the parent-only setup choice in README and guides 01–02. Every managed installation is a child instance. Use a second such PC for parent review. No dedicated parent device. Fresh setup still waits for authentication and consent before linking or collecting. A linked installation opens C1. Parent access from any child instance requires fresh online A3 authentication and server-side family authorization before P1. Closing or signing out removes parent state and returns to the local child view. Parent access does not change the device identity.
 - Guide 02 ownership remains in place. Parent sessions belong only in dashboard memory. The agent owns SQLite and the limited credential under Windows user protection. Local requests use same-user named pipes later. Server functions own enrollment, authorization, receipts and schedule signing. No privileged key in Windows. Phase 0 uses separate PowerShell processes and Appwrite row permissions as stand-ins, with no product enrollment or functions.
 - The owner confirmed the supplied SILO project is for tests only and authorized three fictional accounts and restricted rows.
 
-## Open decisions
+### Estimated active time
 
-The owner chose to leave the following limits open. These are test proposals, including the guide defaults. None is an agreed release limit.
+On 2026-12-20 the owner approved a **five-minute idle cutoff**. Count the foreground app until five minutes have elapsed since the last input. Stop immediately on Windows lock or sleep. Resume automatically on renewed activity while awake and unlocked. Measure inactivity without recording keystrokes or mouse coordinates.
 
-| Area | Proposal for review |
-| --- | --- |
-| Profiles | One owner per family, one managed Windows profile per installation, one identity per linked device. No sharing across Windows users. |
-| Idle | Stop after five minutes without input, immediately on lock or sleep. Resume on activity. Review reading and video undercount. |
-| History | Local detail 30 days, cloud daily totals 90 days from activity, diagnostics 7 days, administrator-only history 180 days from event. No retained raw cloud activity after atomic aggregation. |
-| Offline | Accept immutable block end times up to and including 30 days old by server UTC. Reject future timestamps. Keep minimal deduplication receipts 31 days from acceptance. Key by device, link generation and stable block ID. Never refresh age on retry. |
-| Expiration and deletion | Stop retrying expired items, report a gap, purge detail and never count as zero. Reject revoked generations and pre-deletion records even after receipt expiry. Keep a server deletion cutoff independent of receipts. At 100 MiB clear eligible uploaded detail first, preserve eligible pending data and visibly pause if full. |
+Label usage as *estimated active time*. Reading or watching a video without input can be undercounted. Test both cases before considering any media playback exception. No exception is approved for the first beta.
 
-### Schedule verification design
+## Confirmed retention decisions
+
+- On 2026-12-19 the owner approved **30 days of detailed local activity history** on each managed PC.
+- On 2026-12-20 the owner approved **90 days of cloud daily summaries**. Count from the activity date. A delayed upload does not restart the 90-day period.
+- On 2026-12-20 the owner approved **7 days of raw cloud activity history**. This covers app names, time periods and active durations. Expiring the detailed records leaves the daily summaries intact.
+- On 2026-12-20 the owner approved **7 days of local diagnostic logs with a 5 MiB cap per device**. Remove the oldest entries sooner if needed to stay within the cap.
+- On 2026-12-20 the owner approved **180 days of restricted administrative history** from the date of each event.
+- On 2026-12-20 the owner approved a **30-day maximum offline upload age**. An activity block is eligible through 30 days after it ended. Retrying cannot extend that deadline.
+- On 2026-12-20 the owner approved **31 days for upload receipts** from first successful acceptance. Retries do not restart the clock. Keep only the identifiers and timestamps needed to prevent duplicate counting, without activity details.
+
+### Automatic cleanup and storage
+
+The owner approved automatic cleanup and a **100 MiB operational storage limit per installation** on 2026-12-20.
+
+- Run cleanup daily, at startup if overdue and when local storage approaches the limit. Remove expired records according to the periods above. Keep daily summaries until their own expiry when removing raw cloud activity.
+- Stop retrying expired uploads and remove their details. Show missing coverage as a gap, never as zero activity. Upload the remaining eligible records.
+- Prevent late uploads from restoring history the parent deliberately deleted, even after upload receipts expire.
+- Under storage pressure, remove expired records first, then clear eligible local history already uploaded. Preserve unexpired pending uploads. If space is still insufficient, pause collection and show a storage warning.
+
+These are design decisions. Cleanup implementation and testing come later.
+
+## Confirmed offline schedule rules
+
+On 2026-12-20 the owner approved **up to seven days from server issuance** for a signed offline schedule. Refresh automatically while connected and on reconnect. Offline, use only the last verified schedule before its deadline. Receiving the same copy again or restarting Windows cannot extend that deadline.
+
+At expiry stop reminders, display the expired state and age of the last verified schedule, and request a refresh. If time becomes unreliable, require online verification before resuming reminders. Activity monitoring continues independently. Apps and internet access remain unrestricted.
+
+### Verification design
 
 The server verifies the owner's family and device rights and signs canonical UTF-8 schedule bytes with a server-only signing key. Include key ID, device and link generation, monotonic version, time zone, weekly rules, issued UTC and expiry UTC. Verify with a pinned public key before storing and on every cache load. Reject unknown keys, invalid signatures, wrong targets, future issuance, nonpositive lifetimes, rollbacks or conflicting copies of a version. Identical retries do not extend validity. Persist the highest accepted version and acknowledge only after durable storage.
 
-Proposed maximum lifetime is seven days from issuance, pending approval. Reject longer validity. Compare trusted server time advanced by elapsed time to the signed deadline, including on wake. If time cannot be trusted after rollback or restart, require online revalidation before reminders. At or after expiry stop reminders, show last verified age and expired state, request refresh. No blocking. Design only, no Phase 6 implementation.
+Reject validity over seven days. Compare trusted server time advanced by elapsed time to the signed deadline, including on wake. The server must issue a freshly signed version to extend validity. These are design decisions. No Phase 6 implementation or runtime schedule tests have been performed.
+
+## Open implementation questions
+
+The Phase 0 owner decisions are settled. For late uploads the proposed implementation uses server UTC to check age, rejects future timestamps, credits the original day's totals and retains raw cloud detail only until seven days after the activity occurred. Test clock skew and deletion cutoffs independently of receipt expiry when implementing uploads.
 
 ## Machines and tools
 
@@ -113,6 +154,11 @@ Endpoint `https://sgp.cloud.appwrite.io/v1`, project `6b264f9500003d93cf6d`, RES
 - Before provisioning, device row read failed 404. After both parents signed out, four independent PowerShell restarts restored the device cookie without a password. Each account and own read returned 200, both owner reads 404, both owner writes and own write 401. The fourth run also asserted the device row ID and required explicit 401/403 write denials. Only these fixture actions tested. This is a distinct Appwrite account with row restrictions, not a production device enrollment or global account restriction.
 - No recovery mail sent. Reserved example addresses cannot receive it. Test inbox and complete reset plus sign-in still required. No privileged key used.
 
-## Real-PC checks still required
+## Deferred verification
 
-The ASUS fresh build and Windows restart are verified. The intended low-spec hardware and a second installation for parent review remain unverified. When available, inventory and test each physical PC and check the window visually. Recovery and the parent A to B retest need a private test inbox or fresh test credentials. Resolve limits with the owner before acceptance.
+These items remain open after the development decision. [Test instructions](../tests/README.md) include the setup and expected results.
+
+1. On a physical dual-core 4 GB Windows PC run `pwsh -NoProfile -File tests/Test-PC.ps1 -Role LowSpec`. Record its inventory, check Windows 11 x64 fit, inspect the window and repeat device reconnect after a restart.
+2. Select a second Windows PC, run the same command with `-Role SecondChild` and verify parent access there. No dedicated parent-only device is required.
+3. With a private test inbox, run `pwsh -NoProfile -File tests/Appwrite.ps1 -Mode RecoverA` followed by `-Mode ParentA`. Confirm fresh sign-in and denial of reads and writes to the existing ownerB row. The fictional local demo cannot satisfy this check.
+4. After restarting Windows with 0.0.3 built, wait two minutes after sign-in. Before opening the proof, run `pwsh -NoProfile -File tests/Measure.ps1 -Runs 1`. Record the first launch separately from warm starts.
