@@ -1,8 +1,9 @@
-param([ValidateRange(1,10)][int]$Runs = 1, [switch]$TwoLogicalProcessors)
+param([ValidateRange(1,100)][int]$Runs = 1, [switch]$TwoLogicalProcessors, [switch]$DemoParent)
 $ErrorActionPreference = 'Stop'
 $exe = Join-Path $PSScriptRoot 'Phase0/bin/Release/net10.0-windows/Phase0.exe'
 foreach ($i in 1..$Runs) {
     $info = [Diagnostics.ProcessStartInfo]::new($exe, '--probe')
+    if ($DemoParent) { $info.Arguments += ' --demo-parent' }
     $info.UseShellExecute = $false
     $info.RedirectStandardOutput = $true
     # Windows inherits processor affinity at creation. Restore the harness immediately.
@@ -23,6 +24,7 @@ foreach ($i in 1..$Runs) {
         $line = $p.StandardOutput.ReadLineAsync()
         if (!$line.Wait(15000) -or $line.Result -notlike 'READY SQLite=*') { throw 'Render or storage failed' }
         $launch = $timer.ElapsedMilliseconds
+        if (!$line.Result.EndsWith("demo=$($DemoParent.IsPresent)")) { throw 'Unexpected demo state' }
         Start-Sleep -Milliseconds 500
         $p.Refresh()
         $mask = $p.ProcessorAffinity.ToInt64()

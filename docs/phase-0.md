@@ -1,6 +1,6 @@
 # Phase 0 evidence and decisions
 
-**BLOCKED · 2026-12-19 · Codex · 0.0.2 Release x64** from clean base 8eef6ef plus the Phase 0 files. [Reproduction and handoff](../tests/README.md) · [Acceptance](phase-checklist.md). No product screens, collection, startup registration, blocking or installer. No stack replacement. Windows SQLite is a proof dependency only.
+**BLOCKED · 2026-12-19 · Codex · 0.0.3 Release x64** based on 6395d86 plus the launch and demo changes. [Reproduction and handoff](../tests/README.md) · [Acceptance](phase-checklist.md). No product screens, collection, startup registration, blocking or installer. No stack replacement. Windows SQLite is a proof dependency only.
 
 ## Confirmed scope and routing
 
@@ -37,7 +37,29 @@ Proposed maximum lifetime is seven days from issuance, pending approval. Reject 
 
 .NET SDK 10.0.401 (e34a38d2ae), MSBuild 18.9.11+e34a38d2a (18.9.11.42413), .NET and WindowsDesktop 10.0.12 win-x64, Windows winsqlite3 3.53.4, PowerShell 7.6.9, Git 2.51.0.windows.2. No Appwrite CLI on PATH. Used Console and REST. No extra workloads or NuGet dependencies.
 
-## Current PC · automated tests on physical ASUS · 0.0.2
+## ASUS launch and local demo · 0.0.3
+
+The owner deferred testing other PCs and recovering the email account. The current goal on the ASUS was strictly under 2000 ms including SQLite validation and the first WPF render. Two alternating series on the same Windows boot passed 80/80 launches. Clean Release build with 0 errors and 0 warnings, DLL SHA-256 `C30A2B1CB0443C49D5D4B18C8FD05D6621B4C97E392BA937D2212830B2CE0467`. [All 80 measurements](phase-0-launch-003.csv).
+
+| Mode | Launch median / 95th / worst ms | Worst close ms | Window private MiB | CPU ms through sample |
+| --- | --- | --- | --- | --- |
+| Normal, 40 | 1286.5 / 1446 / 1657 | 72 | 38.01–39.09 | 1031–1859 |
+| Local demo parent, 40 | 1297 / 1428 / 1599 | 314 | 38.50–39.42 | 1094–1609 |
+
+The proof now uses the single WPF window's modal message loop and process-local software rendering. No global rendering settings changed. In exploratory runs with the single window, four default-renderer launches took 1575–1789 ms and four software-renderer launches took 1386–1458 ms. This choice is specific to the static proof. Re-evaluate with future dashboard workloads.
+
+Reproduce both series from the repository root using PowerShell 7. The first uses the raw harness. The second runs the automated threshold check. Both start a new process for every sample. No launches were dropped.
+
+```powershell
+dotnet clean tests/Phase0 -c Release -v:q
+dotnet build tests/Phase0 -c Release --no-incremental -v:q
+foreach ($i in 1..40) { ./tests/Measure.ps1 -DemoParent:($i % 2 -eq 0) }
+pwsh -NoProfile -File tests/Test-Launch.ps1 -Pairs 20
+```
+
+The local demo profile was already present during these series. The launcher opened the local demo window separately and closed normally. The file contained only the fictional name and email. It supplies no authentication, family access or Appwrite permissions. Launch timing excludes launcher build work. Windows caches were available. The first launch after a new reboot remains unverified on 0.0.3. The prior 3012 ms post-reboot result below belongs to 0.0.2.
+
+## Earlier current PC tests · 0.0.2
 
 Clean build succeeded with zero warnings or errors. DLL SHA-256 `4C9DC1A5274DB036C26AFD249CF015C4E60BC738388AB3E8679A43B977AAFE34`. All 20 runs reopened and validated the fictional SQLite data, signaled first render at 100% scaling and exited 0. [Individual samples](phase-0-runs.csv). No reboot between tests.
 

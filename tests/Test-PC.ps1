@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory)][ValidateSet('Development','CurrentPC','LowSpec','SecondChild')]
     [string]$Role,
-    [ValidateRange(1,10)][int]$Runs = 10
+    [ValidateRange(1,100)][int]$Runs = 10,
+    [switch]$DemoParent
 )
 $ErrorActionPreference = 'Stop'
 if (!$IsWindows) { throw 'Requires Windows' }
@@ -26,7 +27,7 @@ try {
     if ($LASTEXITCODE) { throw 'Build failed' }
     $output = 'Phase0/bin/Release/net10.0-windows'
     $hash = (Get-FileHash "$output/Phase0.dll").Hash
-    $samples = @(./Measure.ps1 -Runs $Runs)
+    $samples = @(./Measure.ps1 -Runs $Runs -DemoParent:$DemoParent)
     $launch = @()
     $close = @()
     foreach ($line in $samples) {
@@ -45,6 +46,7 @@ try {
     $report = [ordered]@{
         measuredAt = (Get-Date -Format o)
         role = $Role
+        demoParent = $DemoParent.IsPresent
         os = "$($os.Caption) $($windows.DisplayVersion) $($os.Version).$($windows.UBR) $arch"
         windows11x64 = ($os.Caption -match 'Windows 11\b' -and $arch -eq 'X64')
         cpu = @($processors.Name.Trim())
@@ -57,7 +59,7 @@ try {
         msbuild = $msbuild
         powershell = $PSVersionTable.PSVersion.ToString()
         dllSHA256 = $hash
-        launch = Get-TimingSummary $launch 2000
+        launch = Get-TimingSummary $launch 1999
         close = Get-TimingSummary $close 1000
         samples = $samples
     }

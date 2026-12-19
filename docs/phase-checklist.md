@@ -117,7 +117,7 @@ Fill one row after each phase. Evidence can be a test report, a short recording 
 
 | Phase | Date | Build | Tested by | Result or evidence | Remaining issues |
 | --- | --- | --- | --- | --- | --- |
-| 0 | 2026-12-19 | 0.0.2 Release x64 | Codex | BLOCKED · [Evidence and decisions](phase-0.md) · [Commands](../tests/README.md) · ASUS clean build, 20/20 renders and closes, 6 slow launches. Windows restart verified, device reconnected with zero parent sessions. Additional post-restart launch 3012 ms, close 124 ms. | Deferred recovery, A→B retest, owner limits, low-spec and second-PC verification, slow launches |
+| 0 | 2026-12-19 | 0.0.3 Release x64 | Codex | BLOCKED · [Evidence and decisions](phase-0.md) · [Commands](../tests/README.md) · ASUS clean build, [80/80 launches under two seconds](phase-0-launch-003.csv), worst 1657 ms. Demo parent verified locally. Device reboot reconnect passed on 0.0.2 with zero parent sessions. | First launch after reboot on 0.0.3, deferred recovery and other PCs, A→B retest, owner limits |
 | 1 | | | | | |
 | 2 | | | | | |
 | 3 | | | | | |

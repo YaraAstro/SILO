@@ -2,9 +2,23 @@
 
 Use PowerShell 7.4+ on Windows x64 with the .NET 10 x64 SDK and Windows Desktop runtime. Start at the repository root in a writable checkout. No administrator key or production data. The only window is a fictional SQLite sample. See [results and decisions](../docs/phase-0.md).
 
+## Local demo parent
+
+Double-click [Demo-Parent.cmd](Demo-Parent.cmd) to open the proof as Rowan Vale, a fictional parent. On a clean checkout, the launcher builds the proof first. Rebuild after changing source. For the same mode from the repository root, run `./tests/Phase0/bin/Release/net10.0-windows/Phase0.exe --demo-parent`. Start without the flag to return to the plain sample.
+
+The first demo launch creates `%LOCALAPPDATA%\SiloPhase0\demo-parent.json` for this Windows profile. Only the fictional name and reserved example email are needed. The proof checks these values on each demo launch. It has no sign-in or cloud permissions and never opens the protected device session. Closing the window ends demo mode. To remove the fixture, delete only `demo-parent.json` and avoid the demo flag. Demo tests will recreate it.
+
 ## Current ASUS test
 
-From the checkout root use these commands for build 0.0.2.
+From the checkout root in PowerShell 7.4+ use these commands for build 0.0.3.
+
+```powershell
+dotnet clean tests/Phase0 -c Release -v:q
+dotnet build tests/Phase0 -c Release --no-incremental -v:q
+pwsh -NoProfile -File tests/Test-Launch.ps1 -Pairs 20
+```
+
+The launch test alternates 20 normal and 20 demo processes, writes each measurement to a dated CSV under `tests/TestResults`, and fails if any first render takes 2000 ms or longer or a close exceeds 1000 ms. The process starts from scratch each time. Repeated launches share Windows caches. The first-run build in the launcher is outside the timer. For a test of just one mode with hardware inventory, use the first command below with or without `-DemoParent`.
 
 ```powershell
 pwsh -NoProfile -File tests/Test-PC.ps1 -Role CurrentPC
@@ -24,7 +38,7 @@ Exit 2 means the Windows boot time does not postdate the session file. Exit 0 re
 
 ## One-command test on a physical PC
 
-1. Extract SILO-Phase0-0.0.2.zip to a writable folder on the PC. Open PowerShell 7 in the folder containing `tests`. Install the .NET 10 x64 SDK first if needed.
+1. Extract the Phase 0 test archive to a writable folder on the PC. Open PowerShell 7 in the folder containing `tests`. Install the .NET 10 x64 SDK first if needed.
 2. Run `pwsh -NoProfile -File tests/Test-PC.ps1 -Role LowSpec` on the dual-core PC. On the other PC use `-Role SecondChild`. The script cleans and builds only the proof, opens and closes ten sample windows, then prints a report.
 3. Check the JSON under `tests/TestResults`. Share only this JSON and a fictional PC nickname. A role label is supplied by the tester. Confirm the real hardware, screen scale and whether the window appeared normally. A script exit of zero means sampling completed. Review both hardware flags and timing misses separately.
 
@@ -60,7 +74,7 @@ First development build started with no bin or obj. The final command is for vis
 
 ### Repeatable guide 01 measurements
 
-Use the same Release build, power mode, display and scaling without debugger. Record competing load. For cold launch reboot after build, wait two minutes after sign-in and run once with `./tests/Measure.ps1`. Then run ten warm starts. Report each result, median, worst and misses. The stopwatch starts before process creation and ends at the first ContentRendered signal with checked data (≤2000 ms). Sample process private bytes / 1048576 and cumulative CPU milliseconds 500 ms later. Time CloseMainWindow request to clean process exit (≤1000 ms). Repeat with a stalled network once a networked dashboard exists.
+Use the same Release build, power mode, display and scaling without debugger. Record competing load. For cold launch reboot after build, wait two minutes after sign-in and run once with `./tests/Measure.ps1`. Then run ten warm starts. Report each result, median, worst and misses. The stopwatch starts before process creation and ends at the first ContentRendered signal with checked data (strictly under 2000 ms). Storage time includes checking the demo profile when requested. Sample process private bytes / 1048576 and cumulative CPU milliseconds 500 ms later. Time CloseMainWindow request to clean process exit (≤1000 ms). Repeat with a stalled network once a networked dashboard exists.
 
 For the later background budget, close the dashboard, allow two quiet minutes, sample the agent every second for 600 elapsed seconds on AC without sleep. Record peak and mean PrivateMemorySize64 in MiB (peak ≤100). Average machine CPU percent = 100 × change in TotalProcessorTime seconds / (actual elapsed seconds × logical processors), strictly below 0.5%. Restart the interval if the PID changes or the PC sleeps. Record upload bursts separately. No agent exists in Phase 0. Do not substitute the window numbers.
 
