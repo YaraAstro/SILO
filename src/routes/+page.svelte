@@ -471,7 +471,6 @@ import { open } from "@tauri-apps/plugin-dialog";
     await Promise.all([
       loadSnapshot(),
       loadDataUsage(dataRange),
-      loadNetworkHistory(),
     ]).catch((error) => {
       showToast(toErrorMessage(error), "error");
     });

@@ -4,14 +4,15 @@ mod monitor;
 mod storage;
 
 use api::{
-    add_rule_time, delete_rule, exit_app, export_logs, export_usage_data, get_app_state, get_available_apps,
-    get_data_usage, get_network_history, get_network_speed, get_rule_stats, get_rules,
-    get_settings, get_usage, get_usage_90d, get_usage_range, handshake, mark_backup_complete,
-    save_rule, save_settings, start_focus_mode, stop_focus_mode, toggle_focus_mode,
-    get_presets, save_preset, delete_preset,
+    add_rule_time, delete_preset, delete_rule, exit_app, export_logs, export_usage_data,
+    get_app_state, get_available_apps, get_data_usage, get_network_history, get_network_speed,
+    get_presets, get_rule_stats, get_rules, get_settings, get_usage, get_usage_90d,
+    get_usage_range, handshake, mark_backup_complete, save_preset, save_rule, save_settings,
+    start_focus_mode, stop_focus_mode, toggle_focus_mode,
 };
 use models::AppReadyEvent;
 use monitor::{Monitor, NetworkMonitor};
+use std::collections::HashMap;
 use std::time::Duration;
 use storage::Storage;
 use tauri::{
@@ -85,35 +86,54 @@ impl AppState {
 }
 
 fn spawn_monitoring(app_handle: tauri::AppHandle) {
-    tauri::async_runtime::spawn(async move {
-        let mut interval = tokio::time::interval(Duration::from_secs(1));
+    std::thread::spawn(move || {
+        // Keep live telemetry in memory. SQLite is used for history, not as a
+        // per-second event log; batching avoids contending with UI commands.
+        let mut pending_app_data: HashMap<String, (i64, i64)> = HashMap::new();
+        let mut pending_site_data: HashMap<String, (i64, i64)> = HashMap::new();
+        let mut pending_site_time: HashMap<String, i64> = HashMap::new();
+        let mut last_flush = std::time::Instant::now();
+        const FLUSH_INTERVAL: Duration = Duration::from_secs(10);
+
         loop {
-            interval.tick().await;
+            std::thread::sleep(Duration::from_secs(1));
             let state = app_handle.state::<AppState>();
             let active_app = state.sample_active_app_and_persist();
 
             if let Some(ref site) = active_app.site {
-                let _ = state.storage().track_site_time(site, 1);
+                *pending_site_time.entry(site.clone()).or_default() += 1;
             }
 
-            // Track live network bytes attribution for daily usage
+            // Track live network bytes in memory first. The UI receives this
+            // every second; only aggregated deltas are persisted below.
             let speed = state.network_speed();
             if speed.upload_bps > 0 || speed.download_bps > 0 {
-                let _ = state.storage().track_app_data_usage(
-                    &active_app.app,
-                    speed.upload_bps,
-                    speed.download_bps,
-                );
+                let app_data = pending_app_data.entry(active_app.app.clone()).or_default();
+                app_data.0 = app_data.0.saturating_add(speed.upload_bps);
+                app_data.1 = app_data.1.saturating_add(speed.download_bps);
                 if let Some(ref site) = active_app.site {
-                    let _ = state.storage().track_site_data_usage(
-                        site,
-                        speed.upload_bps,
-                        speed.download_bps,
-                    );
+                    let site_data = pending_site_data.entry(site.clone()).or_default();
+                    site_data.0 = site_data.0.saturating_add(speed.upload_bps);
+                    site_data.1 = site_data.1.saturating_add(speed.download_bps);
                 }
             }
 
             let today_seconds = state.storage().today_seconds().unwrap_or_default();
+
+            if last_flush.elapsed() >= FLUSH_INTERVAL {
+                for (app, (upload, download)) in pending_app_data.drain() {
+                    let _ = state.storage().track_app_data_usage(&app, upload, download);
+                }
+                for (site, (upload, download)) in pending_site_data.drain() {
+                    let _ = state
+                        .storage()
+                        .track_site_data_usage(&site, upload, download);
+                }
+                for (site, seconds) in pending_site_time.drain() {
+                    let _ = state.storage().track_site_time(&site, seconds);
+                }
+                last_flush = std::time::Instant::now();
+            }
 
             let _ = app_handle.emit("network_speed_update", &speed);
             let _ = app_handle.emit("update_active_app", &active_app);
@@ -346,10 +366,16 @@ fn trigger_native_toast(
             format!("Limit reached! Closed {}. Extend to keep using.", target)
         }
         "warn" => {
-            format!("Warning: Focus limit is approaching for {}. Extend time to keep active.", target)
+            format!(
+                "Warning: Focus limit is approaching for {}. Extend time to keep active.",
+                target
+            )
         }
         "soft" => {
-            format!("Time limit reached today. {} minimized to help you stay focused.", target)
+            format!(
+                "Time limit reached today. {} minimized to help you stay focused.",
+                target
+            )
         }
         _ => String::new(),
     };
@@ -481,7 +507,10 @@ fn check_and_enforce_rules(
     let today_str = chrono::Utc::now().format("%Y-%m-%d").to_string();
 
     for rule in rules {
-        let is_preset_active = rule.preset_id.map(|pid| active_presets.contains(&pid)).unwrap_or(false);
+        let is_preset_active = rule
+            .preset_id
+            .map(|pid| active_presets.contains(&pid))
+            .unwrap_or(false);
         if !rule.active || !is_preset_active {
             continue;
         }
@@ -796,11 +825,11 @@ fn close_overlay(app_handle: tauri::AppHandle) {
 pub fn show_or_create_main_window(
     app: &tauri::AppHandle,
 ) -> Result<tauri::WebviewWindow, Box<dyn std::error::Error>> {
-    if let Some(window) = app.get_webview_window("main") {
+    let window = if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
-        Ok(window)
+        window
     } else {
         let window = tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::default())
             .title("SILO")
@@ -809,8 +838,10 @@ pub fn show_or_create_main_window(
             .build()?;
         let _ = window.show();
         let _ = window.set_focus();
-        Ok(window)
-    }
+        window
+    };
+
+    Ok(window)
 }
 
 fn is_background_launch(args: &[String]) -> bool {
@@ -850,6 +881,8 @@ pub fn run() {
                 } else if arg_clean.contains("silo://unlock-focus") {
                     skip_show = true;
                     // Deprecated: Protocol activation cannot receive input text on Windows
+                } else if is_background_launch(&argv) {
+                    skip_show = true;
                 }
             }
             if !skip_show {
@@ -942,7 +975,7 @@ pub fn run() {
                     "toggle_focus" => {
                         let app_state = app.state::<AppState>();
                         let enabled = !app_state.focus_mode_enabled();
-                        
+
                         if !enabled {
                             // Turn OFF requires PIN
                             let _ = show_or_create_main_window(app);
@@ -950,10 +983,8 @@ pub fn run() {
                         } else {
                             // Turn ON is direct
                             app_state.set_focus_mode(true);
-                            let _ = app.emit(
-                                "focus_mode_changed",
-                                serde_json::json!({ "enabled": true }),
-                            );
+                            let _ = app
+                                .emit("focus_mode_changed", serde_json::json!({ "enabled": true }));
                             let _ = toggle_focus_clone.set_text("Stop Focus Mode");
                         }
                     }
@@ -963,26 +994,30 @@ pub fn run() {
                     }
                     _ => {}
                 })
-                .on_tray_icon_event(|tray, event| {
-                    if let TrayIconEvent::Click {
+                .on_tray_icon_event(|tray, event| match event {
+                    TrayIconEvent::Click {
                         button: MouseButton::Left,
                         button_state: MouseButtonState::Up,
                         ..
-                    } = event
-                    {
+                    }
+                    | TrayIconEvent::DoubleClick {
+                        button: MouseButton::Left,
+                        ..
+                    } => {
                         let app = tray.app_handle();
                         if let Some(window) = app.get_webview_window("main") {
-                            if let Ok(true) = window.is_visible() {
+                            let is_minimized = window.is_minimized().unwrap_or(false);
+                            let is_visible = window.is_visible().unwrap_or(false);
+                            if is_visible && !is_minimized {
                                 let _ = window.hide();
                             } else {
-                                let _ = window.unminimize();
-                                let _ = window.show();
-                                let _ = window.set_focus();
+                                let _ = show_or_create_main_window(app);
                             }
                         } else {
                             let _ = show_or_create_main_window(app);
                         }
                     }
+                    _ => {}
                 })
                 .build(app)?;
 

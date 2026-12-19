@@ -1,5 +1,5 @@
-use minisign::{SecretKeyBox, sign};
-use base64::{Engine as _, engine::general_purpose::STANDARD};
+use base64::{engine::general_purpose::STANDARD, Engine as _};
+use minisign::{sign, SecretKeyBox};
 use std::fs;
 use std::io::Cursor;
 use std::path::Path;
@@ -10,7 +10,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("Reading private key from {:?}", key_path);
     let key_file_content = fs::read_to_string(key_path)?;
-    
+
     let cleaned_content = key_file_content.trim();
     println!("Base64 decoding private key...");
     let decoded_bytes = STANDARD.decode(cleaned_content)?;
@@ -18,7 +18,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("Parsing private key...");
     let sk_box = SecretKeyBox::from_string(&key_str)?;
-    
+
     let passwords = vec![
         "".to_string(),
         "silo".to_string(),

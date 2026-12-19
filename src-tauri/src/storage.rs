@@ -259,7 +259,10 @@ impl Storage {
         rows.collect::<Result<Vec<_>, _>>().map_err(Into::into)
     }
 
-    pub fn save_preset(&self, mut preset: crate::models::Preset) -> anyhow::Result<crate::models::Preset> {
+    pub fn save_preset(
+        &self,
+        mut preset: crate::models::Preset,
+    ) -> anyhow::Result<crate::models::Preset> {
         let name = preset.name.trim().to_string();
         if name.is_empty() {
             anyhow::bail!("Preset name is required");
@@ -274,12 +277,7 @@ impl Storage {
                     "UPDATE presets
                      SET name = ?1, active = ?2, updated_at = ?3
                      WHERE id = ?4",
-                    params![
-                        &preset.name,
-                        bool_to_int(preset.active),
-                        now,
-                        id
-                    ],
+                    params![&preset.name, bool_to_int(preset.active), now, id],
                 )?;
                 preset.updated_at = now;
                 Ok(preset)
@@ -288,12 +286,7 @@ impl Storage {
                 conn.execute(
                     "INSERT INTO presets (name, active, created_at, updated_at)
                      VALUES (?1, ?2, ?3, ?4)",
-                    params![
-                        &preset.name,
-                        bool_to_int(preset.active),
-                        now,
-                        now
-                    ],
+                    params![&preset.name, bool_to_int(preset.active), now, now],
                 )?;
                 preset.id = Some(conn.last_insert_rowid());
                 preset.created_at = now;
@@ -519,7 +512,12 @@ impl Storage {
         })
     }
 
-    pub fn export_json<T: Serialize>(&self, prefix: &str, payload: &T, dir_path: Option<String>) -> anyhow::Result<PathBuf> {
+    pub fn export_json<T: Serialize>(
+        &self,
+        prefix: &str,
+        payload: &T,
+        dir_path: Option<String>,
+    ) -> anyhow::Result<PathBuf> {
         let export_dir = match dir_path {
             Some(path) => PathBuf::from(path),
             None => {
@@ -582,7 +580,8 @@ impl Storage {
         }
 
         // Initialize a default preset and move any rules without a preset to it
-        let preset_count: i64 = conn.query_row("SELECT COUNT(*) FROM presets", [], |row| row.get(0))?;
+        let preset_count: i64 =
+            conn.query_row("SELECT COUNT(*) FROM presets", [], |row| row.get(0))?;
         if preset_count == 0 {
             let now = Utc::now().timestamp();
             conn.execute(

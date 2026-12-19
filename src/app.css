@@ -30,12 +30,24 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
 button {
   cursor: pointer;
+  pointer-events: auto;
+  user-select: none;
+}
+
+input,
+select,
+textarea {
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:disabled {
@@ -115,7 +127,17 @@ button:disabled {
 .silo-input {
   @apply min-h-11 w-full rounded-xl border bg-slate-950/70 px-3 text-sm text-slate-100 outline-none placeholder:text-slate-600 focus:border-teal-400 focus:ring-2 focus:ring-teal-400/20;
   border-color: var(--silo-border-strong);
+  cursor: text;
   transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+select.silo-input {
+  cursor: pointer;
+}
+
+textarea.silo-input {
+  min-height: 6rem;
+  resize: vertical;
 }
 
 .silo-input option {

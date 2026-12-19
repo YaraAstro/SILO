@@ -24,7 +24,7 @@ Welcome to **SILO v1.1.2**! This release fixes window resizing/expansion freezes
 Welcome to **SILO v1.1.1**! This release introduces a refactored Windows startup and window lifecycle architecture, ensuring completely headless background execution during Windows boot, on-demand GUI instantiation, single-instance communication, and responsive window handling.
 
 ---
-
+0
 ## 🚀 Key Highlights
 
 ### 1. Headless Background Startup on Windows Boot

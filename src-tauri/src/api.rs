@@ -1,7 +1,7 @@
 use crate::{
     models::{
-        AppSnapshot, BootStatus, DataUsageReport, ExportResult, NetworkSpeed, Rule, Settings,
-        UsageDayBytes, Preset,
+        AppSnapshot, BootStatus, DataUsageReport, ExportResult, NetworkSpeed, Preset, Rule,
+        Settings, UsageDayBytes,
     },
     AppState,
 };
@@ -105,14 +105,20 @@ pub fn save_preset(
     state: State<'_, AppState>,
     preset: Preset,
 ) -> CommandResult<Preset> {
-    let saved = state.storage().save_preset(preset).map_err(to_command_error)?;
+    let saved = state
+        .storage()
+        .save_preset(preset)
+        .map_err(to_command_error)?;
     let _ = app.emit("presets_changed", &saved);
     Ok(saved)
 }
 
 #[tauri::command]
 pub fn delete_preset(app: AppHandle, state: State<'_, AppState>, id: i64) -> CommandResult<()> {
-    state.storage().delete_preset(id).map_err(to_command_error)?;
+    state
+        .storage()
+        .delete_preset(id)
+        .map_err(to_command_error)?;
     let _ = app.emit("presets_changed", ());
     // Cascade delete of rules might have happened, notify rules_changed
     let _ = app.emit("rules_changed", ());
@@ -146,7 +152,11 @@ pub fn get_data_usage(state: State<'_, AppState>, range: String) -> CommandResul
 }
 
 #[tauri::command]
-pub fn export_logs(state: State<'_, AppState>, range: String, dir_path: Option<String>) -> CommandResult<ExportResult> {
+pub fn export_logs(
+    state: State<'_, AppState>,
+    range: String,
+    dir_path: Option<String>,
+) -> CommandResult<ExportResult> {
     let payload = ExportPayload {
         exported_at: Utc::now().to_rfc3339(),
         export_type: "logs",
@@ -163,7 +173,11 @@ pub fn export_logs(state: State<'_, AppState>, range: String, dir_path: Option<S
 }
 
 #[tauri::command]
-pub fn export_usage_data(state: State<'_, AppState>, range: String, dir_path: Option<String>) -> CommandResult<ExportResult> {
+pub fn export_usage_data(
+    state: State<'_, AppState>,
+    range: String,
+    dir_path: Option<String>,
+) -> CommandResult<ExportResult> {
     let payload = state
         .storage()
         .data_usage(&range)
@@ -216,7 +230,9 @@ pub fn mark_backup_complete(state: State<'_, AppState>) -> CommandResult<Setting
 }
 
 #[tauri::command]
-pub fn get_available_apps(state: State<'_, AppState>) -> CommandResult<Vec<crate::models::AppInfo>> {
+pub fn get_available_apps(
+    state: State<'_, AppState>,
+) -> CommandResult<Vec<crate::models::AppInfo>> {
     use std::collections::HashMap;
 
     let mut app_map = HashMap::new();

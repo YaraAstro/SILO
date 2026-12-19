@@ -1,10 +1,10 @@
 use crate::models::{ActiveApp, CompletedSession, NetworkSpeed};
 use chrono::Utc;
+use once_cell::sync::Lazy;
 use parking_lot::Mutex;
+use std::collections::HashMap;
 use std::time::Instant;
 use sysinfo::{Networks, Pid, ProcessesToUpdate, System};
-use once_cell::sync::Lazy;
-use std::collections::HashMap;
 
 pub static APP_INFO_CACHE: Lazy<Mutex<HashMap<String, (String, Option<String>)>>> =
     Lazy::new(|| Mutex::new(HashMap::new()));
@@ -277,7 +277,7 @@ mod platform {
 
         let hbm_color = icon_info.hbmColor;
         let hbm_mask = icon_info.hbmMask;
-        
+
         let result = (|| {
             if hbm_color.is_invalid() {
                 return None;
@@ -301,14 +301,14 @@ mod platform {
 
             let width = bmp.bmWidth;
             let height = bmp.bmHeight;
-            
+
             let mut bmi = BITMAPINFO {
                 bmiHeader: BITMAPINFOHEADER {
                     biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
                     biWidth: width,
                     biHeight: -height, // negative height for top-down DIB
                     biPlanes: 1,
-                    biBitCount: 32, // 32-bit RGBA
+                    biBitCount: 32,   // 32-bit RGBA
                     biCompression: 0, // BI_RGB
                     biSizeImage: (width * height * 4) as u32,
                     ..Default::default()
@@ -318,7 +318,7 @@ mod platform {
 
             let mut buffer = vec![0u8; (width * height * 4) as usize];
             let old_obj = SelectObject(hdc, HGDIOBJ(hbm_color.0));
-            
+
             let success = GetDIBits(
                 hdc,
                 hbm_color,
@@ -341,12 +341,13 @@ mod platform {
             let total_size = file_header_size + info_header_size + buffer.len();
 
             let mut bmp_file = Vec::with_capacity(total_size);
-            
+
             // 1. File Header
             bmp_file.extend_from_slice(b"BM");
             bmp_file.extend_from_slice(&(total_size as u32).to_le_bytes());
             bmp_file.extend_from_slice(&[0, 0, 0, 0]);
-            bmp_file.extend_from_slice(&((file_header_size + info_header_size) as u32).to_le_bytes());
+            bmp_file
+                .extend_from_slice(&((file_header_size + info_header_size) as u32).to_le_bytes());
 
             // 2. Info Header
             bmp_file.extend_from_slice(&(info_header_size as u32).to_le_bytes());
@@ -378,11 +379,13 @@ mod platform {
     }
 
     pub fn get_app_info(exe_path: &std::path::Path) -> (String, Option<String>) {
-        use windows::core::PCWSTR;
-        use windows::Win32::UI::Shell::{SHGetFileInfoW, SHFILEINFOW, SHGFI_ICON, SHGFI_DISPLAYNAME};
-        use windows::Win32::UI::WindowsAndMessaging::DestroyIcon;
         use std::mem::size_of;
         use std::os::windows::ffi::OsStrExt;
+        use windows::core::PCWSTR;
+        use windows::Win32::UI::Shell::{
+            SHGetFileInfoW, SHFILEINFOW, SHGFI_DISPLAYNAME, SHGFI_ICON,
+        };
+        use windows::Win32::UI::WindowsAndMessaging::DestroyIcon;
 
         let exe_str = exe_path.to_string_lossy().to_string();
         let cache_key = exe_str.clone();
@@ -405,14 +408,19 @@ mod platform {
             )
         };
 
-        let mut friendly_name = exe_path.file_name()
+        let mut friendly_name = exe_path
+            .file_name()
             .map(|f| f.to_string_lossy().to_string())
             .unwrap_or_else(|| exe_str.clone());
 
         let mut base64_icon = None;
 
         if result != 0 {
-            let len = shfi.szDisplayName.iter().position(|&c| c == 0).unwrap_or(shfi.szDisplayName.len());
+            let len = shfi
+                .szDisplayName
+                .iter()
+                .position(|&c| c == 0)
+                .unwrap_or(shfi.szDisplayName.len());
             if len > 0 {
                 let name = String::from_utf16_lossy(&shfi.szDisplayName[..len]);
                 if !name.trim().is_empty() {
@@ -450,7 +458,8 @@ mod platform {
     }
 
     pub fn get_app_info(exe_path: &std::path::Path) -> (String, Option<String>) {
-        let name = exe_path.file_name()
+        let name = exe_path
+            .file_name()
             .map(|f| f.to_string_lossy().to_string())
             .unwrap_or_else(|| "Unknown".to_string());
         let friendly_name = if name.to_lowercase().ends_with(".exe") {
@@ -480,9 +489,9 @@ pub fn resolve_app_info_from_name(name: &str) -> (String, Option<String>) {
         for (path, (friendly, icon)) in cache.iter() {
             let path_lower = path.to_lowercase();
             let name_lower = name.to_lowercase();
-            if path_lower == name_lower 
-                || path_lower.ends_with(&format!("\\{}", name_lower)) 
-                || path_lower.ends_with(&format!("/{}", name_lower)) 
+            if path_lower == name_lower
+                || path_lower.ends_with(&format!("\\{}", name_lower))
+                || path_lower.ends_with(&format!("/{}", name_lower))
             {
                 return (friendly.clone(), icon.clone());
             }
