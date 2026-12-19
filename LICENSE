@@ -1,0 +1,105 @@
+SILO Commercial Source Publication License
+Version 1.0
+
+Copyright (c) 2026 SILO contributors. Each copyright holder retains
+ownership of their contributions.
+
+1. Scope and permission
+
+"SILO" means the software and accompanying materials that their rights
+holders provide under this license. "You" means the individual or legal
+entity exercising these permissions.
+
+Subject to these conditions, each rights holder grants you a worldwide,
+royalty-free, non-exclusive copyright license to run, copy, study, modify,
+host and distribute SILO, in source or compiled form, and to incorporate
+it into products and services. This license does not restrict rights you
+have independently under applicable law.
+
+2. Conditions for all copies
+
+Keep copyright, license and attribution notices intact. Include this
+license with each distributed copy and clearly identify changes you
+make, with their dates. Distribute SILO and modifications of SILO under
+this license. Do not impose terms that prevent recipients from exercising
+the rights granted here. Noncommercial use alone does not require public
+source publication.
+
+3. Commercial use
+
+Commercial use means using, modifying, distributing, hosting or otherwise
+exploiting SILO for commercial advantage, compensation or business
+operations. It includes sales, paid deployments, subscriptions, advertising-
+supported services, commercial bundles and internal use in operating a
+business. No charge to an end user, modification of SILO or transfer of a
+copy is required to trigger this condition.
+
+Commercial permission is expressly conditional on compliance with sections
+4 and 5, whether you use SILO unchanged or in modified form.
+
+4. What must be public
+
+The covered product is the entire application, service or internal system
+that incorporates SILO, is built on it, or integrates SILO as part of its
+functionality. Where SILO is used alone, the covered product is that
+standalone version. Merely using an independent tool in the same business
+does not make that tool part of the covered product.
+
+Publish the complete source of the covered product in the preferred form
+for making changes. Include all versions used commercially, including
+your modifications, integrated client and server code, custom services,
+plugins, interfaces, database schemas, migrations, tests, build scripts,
+deployment scripts and instructions needed to build, install, run and
+modify that product. This applies across separate processes, repositories
+and hosting environments. Publishing SILO alone does not satisfy this
+condition if it is part of a larger covered product.
+
+Exclude unrelated products, private keys, credentials, personal data,
+customer records and live operational data. Supply safe examples and setup
+instructions in place of secrets and private configuration. These exclusions
+do not allow withholding source code merely because it is confidential.
+
+Unmodified, independent, general-purpose third-party dependencies available
+separately, such as Windows, .NET or an external database platform, may be
+identified by version, license and acquisition instructions instead of
+being republished. Include your own integration code and changes to such
+components. Respect third-party licenses. If you lack the rights to meet
+these conditions, this license does not authorize that commercial use.
+
+5. How and when to publish
+
+Before or at the start of commercial use of each version, make its complete
+source publicly downloadable from a stable internet address, free of
+charge, without registration, individual approval or confidentiality terms.
+A public repository or downloadable source archive is acceptable. Label
+versions so the public can identify the source matching each deployment
+or release. For standalone, unchanged SILO you may link to an exact public
+upstream version while it satisfies all these requirements. You remain
+responsible for continued availability.
+
+Make the source address easy to find in the product's About screen,
+documentation or public service page. For internal deployments provide
+a publicly discoverable source listing. Keep each version available during
+its commercial use and for three years after its last commercial use or
+distribution by you, whichever is later.
+
+License your own covered product code to the public under these same
+terms. Preserve applicable third-party notices and terms. A binary,
+obfuscated source, partial patch or private repository is insufficient.
+
+6. Termination and other rights
+
+Your permissions terminate automatically upon breach. They resume when
+you fully correct the breach, without waiving claims for prior violations.
+Termination does not cancel rights already granted to compliant recipients.
+Publication duties for versions already used commercially survive termination.
+No trademark rights or endorsement are granted. Separate written permission
+from the relevant rights holders may provide other terms.
+
+7. Warranty and liability
+
+To the extent permitted by law, SILO is provided as is, without warranties
+of any kind, including merchantability, fitness for a particular purpose
+and noninfringement. To the extent permitted by law, the rights holders
+and contributors are not liable for losses or damages arising from use
+of SILO or inability to use it.

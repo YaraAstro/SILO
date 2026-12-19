@@ -1,0 +1,92 @@
+# Visual Studio, Rider and local editor settings
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+.vscode/*
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.example.json
+
+# .NET, WPF, NuGet and test outputs
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+[Tt]est[Rr]esults/
+coverage/
+*.coverage
+*.coveragexml
+*.trx
+*.binlog
+*.nupkg
+*.snupkg
+*.wpftmp.csproj
+*_wpftmp.*
+/packages/
+.nuget/packages/
+# Keep global.json, project files, packages.lock.json and migrations.
+
+# Local Appwrite and backend development
+node_modules/
+.venv/
+__pycache__/
+.appwrite/
+appwrite.local.json
+appwrite.config.local.json
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.template
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+secrets/
+*.pubxml.user
+*.publishsettings
+
+# Signing material
+*.pfx
+*.p12
+*.key
+*.pem
+*.snk
+*.p8
+
+# Local usage data, SQLite sidecars and private support files
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.log
+*.dmp
+*.mdmp
+*.bak
+*.session
+*.token
+/local-data/
+/backups/
+/exports/
+/diagnostics/
+/logs/
+
+# Installer and deployment outputs
+/publish/
+/dist/
+*.msi
+*.msix
+*.msixbundle
+*.appx
+*.appxbundle
+*.wixpdb
+*.wixobj
+
+# Windows and macOS
+Thumbs.db
+Desktop.ini
+.DS_Store
