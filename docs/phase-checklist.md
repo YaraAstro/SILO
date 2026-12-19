@@ -117,7 +117,7 @@ Fill one row after each phase. Evidence can be a test report, a short recording 
 
 | Phase | Date | Build | Tested by | Result or evidence | Remaining issues |
 | --- | --- | --- | --- | --- | --- |
-| 0 | 2026-12-19 | 0.0.1 Release x64 on 8eef6ef + Phase 0 | Codex | BLOCKED · [Evidence and decisions](phase-0.md) · [Commands](../tests/README.md) · 17 development renders, 12 slow launches, REST sign-ins and device process reconnect | Identify both PCs, fresh target build and reboot, recovery inbox, A→B retest, owner limits |
+| 0 | 2026-12-19 | 0.0.2 Release x64 | Codex | BLOCKED · [Evidence and decisions](phase-0.md) · [Commands](../tests/README.md) · Owner-selected ASUS clean build, 20/20 renders and closes, 6 slow launches, REST process reconnect verified. Earlier 0.0.1 had 12 slow launches in 17 runs. | Windows reboot, deferred recovery, A→B retest, owner limits, low-spec and second-PC verification |
 | 1 | | | | | |
 | 2 | | | | | |
 | 3 | | | | | |
@@ -127,6 +127,8 @@ Fill one row after each phase. Evidence can be a test report, a short recording 
 | 7 | | | | | |
 
 Phase 0 transfer check · 2026-12-19 · Codex · 0.0.1 Release x64. The eight files in tests/artifacts/SILO-Phase0.zip matched source before building. ZIP SHA-256 `42D61AEA2F8E36C68CCFE0E92C0DD9118AE301A0BD60D80CE440DDE94F181A3B`. From the extraction root, `pwsh -NoProfile -File tests/Test-PC.ps1 -Role Development -Runs 1` built with zero warnings/errors, launched in 3455 ms and closed in 277 ms, private 57.4 MiB, CPU 3875 ms, exit 0. Extracted DLL hash `8B5C4953978614A7CD2FE1B686B44FFA631951D1519ADF120BD3C5A2F7095A89` differed from the checkout build. Source equality verified, binary reproducibility across directories unproven. No physical target result.
+
+Phase 0 transfer retest · 2026-12-19 · Codex · 0.0.2 Release x64. The nine files in tests/artifacts/SILO-Phase0-0.0.2.zip matched source. ZIP SHA-256 `34590A9C3A011850485C4D5721B25B9E38D2A02ED974CA11159C4096DA20C5ED`. The extracted default build succeeded with zero warnings/errors. Its DLL hash `384B2F5D074750A3F69FFBB3B8D7AE1E5296B63178E3BA3B8101EFB5E6C96A4B` still differed from the checkout. Running `dotnet build tests/Phase0 -c Release --no-incremental -v:q -p:DebugType=None -p:IncludeSourceRevisionInInformationalVersion=false -o tests/Phase0/bin/Compare` from both roots produced identical comparison DLLs, SHA-256 `E107DD76597E3B2CC88F5811334C9C423AB211C5E895DBC834A0C34659C576E9`. Measurements use the normal checkout build.
 
 ## After the private beta
 

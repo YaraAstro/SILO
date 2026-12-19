@@ -2,9 +2,29 @@
 
 Use PowerShell 7.4+ on Windows x64 with the .NET 10 x64 SDK and Windows Desktop runtime. Start at the repository root in a writable checkout. No administrator key or production data. The only window is a fictional SQLite sample. See [results and decisions](../docs/phase-0.md).
 
+## Current ASUS test
+
+From the checkout root use these commands for build 0.0.2.
+
+```powershell
+pwsh -NoProfile -File tests/Test-PC.ps1 -Role CurrentPC
+pwsh -NoProfile -File tests/Measure.ps1 -Runs 10 -TwoLogicalProcessors
+pwsh -NoProfile -File tests/Appwrite.ps1 -Mode Reconnect
+```
+
+The second command is an optional CPU comparison. It temporarily sets the launching PowerShell process affinity to logical processors 0 and 1 during process creation, restores it immediately and checks the child mask is 3. It leaves RAM and system settings unchanged. The third command uses the existing Windows profile's saved device credential and defaults to the approved test project.
+
+For the Windows restart check, save work, use Start → Power → Restart and sign back into the same Windows profile. From the repository root run this before any new device or parent login.
+
+```powershell
+pwsh -NoProfile -File tests/Appwrite.ps1 -Mode Reconnect -RequireWindowsRestart
+```
+
+Exit 2 means the Windows boot time does not postdate the session file. Exit 0 requires a later boot and the live device read and denial checks. Keep the session file in place until done.
+
 ## One-command test on a physical PC
 
-1. Extract SILO-Phase0.zip to a writable folder on the PC. Open PowerShell 7 in the folder containing `tests`. Install the .NET 10 x64 SDK first if needed.
+1. Extract SILO-Phase0-0.0.2.zip to a writable folder on the PC. Open PowerShell 7 in the folder containing `tests`. Install the .NET 10 x64 SDK first if needed.
 2. Run `pwsh -NoProfile -File tests/Test-PC.ps1 -Role LowSpec` on the dual-core PC. On the other PC use `-Role SecondChild`. The script cleans and builds only the proof, opens and closes ten sample windows, then prints a report.
 3. Check the JSON under `tests/TestResults`. Share only this JSON and a fictional PC nickname. A role label is supplied by the tester. Confirm the real hardware, screen scale and whether the window appeared normally. A script exit of zero means sampling completed. Review both hardware flags and timing misses separately.
 

@@ -1,10 +1,10 @@
 # Phase 0 evidence and decisions
 
-**BLOCKED · 2026-12-19 · Codex · 0.0.1 Release x64** from clean base 8eef6ef plus the Phase 0 files. [Reproduction and handoff](../tests/README.md) · [Acceptance](phase-checklist.md). No product screens, collection, startup registration, blocking or installer. No stack replacement. Windows SQLite is a proof dependency only.
+**BLOCKED · 2026-12-19 · Codex · 0.0.2 Release x64** from clean base 8eef6ef plus the Phase 0 files. [Reproduction and handoff](../tests/README.md) · [Acceptance](phase-checklist.md). No product screens, collection, startup registration, blocking or installer. No stack replacement. Windows SQLite is a proof dependency only.
 
 ## Confirmed scope and routing
 
-- Monitoring and reminders only. The owner specified a dual-core, 4 GB test target. Windows 11 x64 is the candidate baseline. No specific low-spec machine has been identified.
+- Monitoring and reminders only. The owner selected the available ASUS for testing now and retained the dual-core, 4 GB hardware target. Windows 11 x64 is the candidate baseline. The owner explicitly deferred recovery until a private test inbox is available.
 - Owner clarification supersedes the parent-only setup choice in README and guides 01–02. Every managed installation is a child instance. Use a second such PC for parent review. No dedicated parent device. Fresh setup still waits for authentication and consent before linking or collecting. A linked installation opens C1. Parent access from any child instance requires fresh online A3 authentication and server-side family authorization before P1. Closing or signing out removes parent state and returns to the local child view. Parent access does not change the device identity.
 - Guide 02 ownership remains in place. Parent sessions belong only in dashboard memory. The agent owns SQLite and the limited credential under Windows user protection. Local requests use same-user named pipes later. Server functions own enrollment, authorization, receipts and schedule signing. No privileged key in Windows. Phase 0 uses separate PowerShell processes and Appwrite row permissions as stand-ins, with no product enrollment or functions.
 - The owner confirmed the supplied SILO project is for tests only and authorized three fictional accounts and restricted rows.
@@ -31,13 +31,26 @@ Proposed maximum lifetime is seven days from issuance, pending approval. Reject 
 
 | Role | Observed configuration | Windows 11 x64 fit |
 | --- | --- | --- |
-| Development only | ASUS TUF Gaming A15 FA506NFR, Windows 11 Pro 26H2 10.0.26300.10251 x64, AMD Ryzen 7 7435HS, 16 logical processors, 16 GiB installed, 1,000,204,886,016-byte SSD. C free 1.42 GiB, D free 171.53 GiB. WPF test display 100%. | OS matches. CPU and RAM exceed target. Low system disk space is a test condition. |
+| Development and current test PC | ASUS TUF Gaming A15 FA506NFR, Windows 11 Pro 26H2 10.0.26300.10251 x64, AMD Ryzen 7 7435HS, 8 cores, 16 logical processors, 16 GiB installed, 1,000,204,886,016-byte SSD. C free 1.30 GiB, D free 171.53 GiB at retest. WPF test display 100%. | OS matches. CPU and RAM exceed target. Low system disk space is a test condition. |
 | Low-spec child | Dual-core and 4 GB requested. Actual model, edition, version, architecture, CPU, RAM, storage and scaling unknown. | Unverified. Check actual hardware and OS before adopting baseline. |
-| Second child for parent review | Specific PC and inventory pending. The development PC could serve if selected by owner. | Unverified for this role. |
+| Second child for parent review | Only the ASUS is available. Parent and device tests use separate processes on that PC. | No second machine verified. |
 
 .NET SDK 10.0.401 (e34a38d2ae), MSBuild 18.9.11+e34a38d2a (18.9.11.42413), .NET and WindowsDesktop 10.0.12 win-x64, Windows winsqlite3 3.53.4, PowerShell 7.6.9, Git 2.51.0.windows.2. No Appwrite CLI on PATH. Used Console and REST. No extra workloads or NuGet dependencies.
 
-## Automated development results
+## Current PC · automated tests on physical ASUS · 0.0.2
+
+Clean build succeeded with zero warnings or errors. DLL SHA-256 `4C9DC1A5274DB036C26AFD249CF015C4E60BC738388AB3E8679A43B977AAFE34`. All 20 runs reopened and validated the fictional SQLite data, signaled first render at 100% scaling and exited 0. [Individual samples](phase-0-runs.csv). No reboot between tests.
+
+| Configuration | Launch median / worst ms | Within 2 s | Close median / worst ms | Within 1 s | Private MiB range | Process CPU ms range |
+| --- | --- | --- | --- | --- | --- | --- |
+| Normal, 16 logical processors | 1770.5 / 2332 | 7/10 | 146.5 / 219 | 10/10 | 55.85–58.45 | 1828–2594 |
+| Same PC, affinity limited to logical processors 0 and 1 | 1875.5 / 2240 | 7/10 | 171.5 / 204 | 10/10 | 55.99–58.02 | 1672–2172 |
+
+The normal series ran first. The second series retained the same CPU model, memory, SSD and caches. Two logical processors can share a physical core. This cannot establish performance on a dual-core 4 GB machine. SQLite test time was 42–53 ms across both groups. WPF initialization through ContentRendered took 1405–1941 ms. The remaining launch time includes process and runtime startup and readiness signaling. The two-second launch target is still inconsistent. CPU figures are cumulative through the window sample, not settled idle measurements.
+
+The protected device session reconnected twice more on the ASUS. Both runs matched deviceA and returned 200 for its own row, 404 for owner reads and 401 for all updates. Windows boot time preceded the saved session. The reboot check correctly exited 2 before making requests. No reboot was performed.
+
+## Earlier development results · 0.0.1
 
 Fresh build succeeded with 0 warnings and 0 errors. Phase0.dll SHA-256 `8D1E4303468C817C0FF3F9388628C75109C367059888ED3EBD671EEDB9F23A27`. All 13 runs re-read the fictional row, rendered and exited 0. First series before CPU sampling, then ten repeats. No reboot between runs.
 
@@ -63,4 +76,4 @@ Endpoint `https://sgp.cloud.appwrite.io/v1`, project `6b264f9500003d93cf6d`, RES
 
 ## Real-PC checks still required
 
-Record sanitized inventories for both physical PCs, run the fresh build on the selected low-spec machine, repeat timing, confirm the sample visually and retest device access after a Windows restart. Verify parent role from the other instance. Do not infer any of these from development results. Resolve limits with the owner before acceptance.
+The ASUS fresh build is verified. After a normal Windows Restart on the ASUS, run the reboot check under the same Windows profile. The intended low-spec hardware and a second installation for parent review remain unverified. When available, inventory and test each physical PC and check the window visually. Recovery and the parent A to B retest need a private test inbox or fresh test credentials. Resolve limits with the owner before acceptance.

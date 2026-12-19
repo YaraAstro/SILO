@@ -5,8 +5,9 @@ param(
     [switch]$CreateFixture,
     [switch]$WaitForRow,
     [switch]$SignInOnly,
-    [Parameter(Mandatory)][uri]$Endpoint,
-    [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$')][string]$Project
+    [switch]$RequireWindowsRestart,
+    [uri]$Endpoint = 'https://sgp.cloud.appwrite.io/v1',
+    [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$')][string]$Project = '6b264f9500003d93cf6d'
 )
 $ErrorActionPreference = 'Stop'
 if (($CreateFixture -or $SignInOnly) -and $Mode -notin 'ParentA','ParentB','Device') { throw 'Choose a fixture identity' }
@@ -14,6 +15,16 @@ if ($CreateFixture -and ($Endpoint.AbsoluteUri -cne 'https://sgp.cloud.appwrite.
 if (!$IsWindows -or $Endpoint.Scheme -ne 'https' -or $Endpoint.UserInfo -or
     $Endpoint.PathAndQuery -cne '/v1' -or $Endpoint.Fragment) { throw 'Windows and an HTTPS /v1 endpoint required' }
 $store = Join-Path $env:LOCALAPPDATA "SiloPhase0/$Project.session"
+if ($RequireWindowsRestart) {
+    if ($Mode -ne 'Reconnect') { throw 'Use the restart check with Reconnect only' }
+    if (!(Test-Path -LiteralPath $store -PathType Leaf)) { throw 'No device session stored for this Windows profile' }
+    $boot = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+    if (!$boot -or $boot -le (Get-Item -LiteralPath $store).LastWriteTime) {
+        Write-Host 'BLOCKED: no Windows restart since the saved device session. No network request made.'
+        exit 2
+    }
+    Write-Host 'Windows boot occurred after the device session was saved.'
+}
 $handler = [Net.Http.HttpClientHandler]::new()
 $handler.AllowAutoRedirect = $false
 $client = [Net.Http.HttpClient]::new($handler)
